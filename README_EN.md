@@ -10,11 +10,15 @@
 
 ## What is this?
 
-I am a student and a fan of the Chinese novel *The Genius Club* (天才俱乐部). In the story, VV is a super AI that lives inside a device: it remembers things, helps with work, and keeps its user company. I kept wondering: could I actually build a **VV on a USB drive that works on another computer**?
+I am a student. While reading *The Genius Club*, I met **VV** — a super AI that could live on a USB drive and be used anytime. I thought it was amazing and wanted to build something similar.
 
-With **DeepSeek** helping me write code, I slowly built VV-Agent: a Windows desktop app with a task tree on the left, chat in the middle, and file uploads at the bottom; a local model, plus optional cloud APIs.
+But I was not sure whether current AI capability was suitable, so I roughly asked **DeepSeek** to make one. My time, skills, budget and hardware are limited, so this is only an approximate version; but it was fun, so I published it and I don't know whether it is useful to anyone.
 
-My time, skills, budget and hardware are limited, so this is only an "it runs, and it's fun" version — far from a mature product. But the process was interesting, so I am open-sourcing it. If it helps you a little, or saves you from a pitfall, that is enough.
+To be honest: it is not a very formal AI — it is basically a wrapper/shell around models from the previous two years, aimed at running on more ordinary PCs.
+
+After searching, I found many people already had the idea of putting AI on a USB drive/portable SSD, and there are existing open-source products. I learned this too late — only after finishing; this version took about one and a half days.
+
+I feel that using public AI compute versus self-hosting are two different directions. I hope a future truly personal AI can exist — belonging to one person, running on ordinary hardware, and having the kinds of capabilities seen in films and novels.
 
 > Not affiliated with *The Genius Club* or its author. Personal learning/hobby project.
 
