@@ -1,0 +1,31 @@
+# Runtime / models / vendor (not included in this source repo)
+#
+# The full portable build adds these large directories:
+#   runtime/      embedded Python, Node, Electron, llama.cpp (~1.7 GB)
+#   models/       Qwen3-4B Q4_K_M + Qwen2.5-1.5B fallback (~3.4 GB)
+#   app/vendor/   bundled third-party Python libraries (~100 MB)
+#
+# Keep them out of Git:
+runtime/
+models/
+app/vendor/
+
+# Personal data / secrets
+memory/
+outbox/
+secrets.json
+preferences.json
+*.log
+
+# Python / editor junk
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.idea/
+.vscode/
+
+# Local release artifacts
+release/
+*.zip
+*.part*

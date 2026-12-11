@@ -1,0 +1,35 @@
+{
+  "vv-dark": {
+    "name": "VV 深色科技",
+    "bg": "#0B1220",
+    "fg": "#E7ECF3",
+    "muted": "#8A94A6",
+    "primary": "#22D3EE",
+    "accent": "#A78BFA",
+    "font": "Microsoft YaHei",
+    "surface": "#141C33",
+    "line": "#26314F"
+  },
+  "clean-light": {
+    "name": "清爽浅色",
+    "bg": "#FFFFFF",
+    "fg": "#1F2937",
+    "muted": "#64748B",
+    "primary": "#2563EB",
+    "accent": "#0EA5E9",
+    "font": "Microsoft YaHei",
+    "surface": "#F1F5F9",
+    "line": "#CBD5E1"
+  },
+  "warm": {
+    "name": "暖调米白",
+    "bg": "#FBF3E7",
+    "fg": "#3D2C1E",
+    "muted": "#8A7357",
+    "primary": "#C2410C",
+    "accent": "#B45309",
+    "font": "Microsoft YaHei",
+    "surface": "#F3E5D0",
+    "line": "#E2CDB0"
+  }
+}

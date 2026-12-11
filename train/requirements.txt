@@ -1,0 +1,28 @@
+# VV · LoRA 微调依赖
+# 在「另一台有 NVIDIA 显卡的电脑」上安装（U 盘里的 VV 本身不需要这些）。
+# 建议 Python 3.10 ~ 3.12，64 位。
+#
+# ---------------------------------------------------------------------------
+# 第 1 步：先按你的 CUDA 版本单独安装 PyTorch（不要在这里直接写死，见下）
+#
+#   NVIDIA 显卡 + CUDA 12.1（推荐，兼容性最好）：
+#     pip install torch --index-url https://download.pytorch.org/whl/cu121
+#   NVIDIA 显卡 + CUDA 12.4：
+#     pip install torch --index-url https://download.pytorch.org/whl/cu124
+#   NVIDIA 显卡 + CUDA 11.8（较老的卡 / 驱动）：
+#     pip install torch --index-url https://download.pytorch.org/whl/cu118
+#   只有 CPU（能跑但非常慢，只建议用来验证流程）：
+#     pip install torch
+#
+# 装完用  python -c "import torch; print(torch.cuda.is_available())"  检查是否为 True。
+# train/finetune.bat 会自动先装 torch，再安装本文件里的其余依赖。
+# ---------------------------------------------------------------------------
+
+transformers>=4.45.0
+peft>=0.13.0
+datasets>=2.20.0
+accelerate>=0.34.0
+
+# 可选：4bit 量化训练（8 GB 显存跑 1.5B 推荐）。不需要就把下面一行取消注释。
+# 只能配合 NVIDIA GPU 使用。
+# bitsandbytes>=0.43.0

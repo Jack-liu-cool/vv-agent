@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="vv-token" content="__VV_TOKEN__">
+  <meta name="description" content="VV-Agent · 进化工作台版 · 能动手的离线伙伴">
+  <title>VV-Agent · 进化工作台版</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow glow-a"></div>
+    <div class="bg-glow glow-b"></div>
+    <div class="bg-glow glow-c"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="avatar" aria-hidden="true"><span class="avatar-core">VV</span></div>
+        <div class="brand-copy">
+          <div class="brand-title">VV-Agent <span class="brand-tag">进化工作台版</span></div>
+          <div class="brand-sub">本地 / 云端大脑 · 工作台 · 找文件 · Agent</div>
+        </div>
+      </div>
+
+      <div class="status" id="status" data-state="waking" role="status" aria-live="polite">
+        <span class="status-dot"></span>
+        <span class="status-text" id="statusText">苏醒中…</span>
+      </div>
+
+      <div class="brain-wrap" id="brainWrap">
+        <button class="brain-btn" id="btnBrain" type="button" aria-haspopup="menu" aria-expanded="false" title="选择大脑：本地模型（离线）/ 云端模型（联网）/ 联网模式（天气·搜索·简单问答）">
+          <svg class="brain-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.4a3 3 0 0 0-3.1 3 3.1 3.1 0 0 0-1.3 5.6 3.1 3.1 0 0 0 2.7 5.5 3 3 0 0 0 4.1 1.1V5.4a3 3 0 0 0-2.4-1Z"/><path d="M14.4 4.4a3 3 0 0 1 3.1 3 3.1 3.1 0 0 1 1.3 5.6 3.1 3.1 0 0 1-2.7 5.5 3 3 0 0 1-4.1 1.1"/><path d="M7.6 8.2h1.6M14.8 8.2h1.6M7.6 13.6h1.6M14.8 13.6h1.6"/></svg>
+          <span class="brain-label" id="brainLabel">本地</span>
+          <svg class="brain-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+        <div class="brain-menu" id="brainMenu" role="menu" aria-label="选择大脑" hidden>
+          <div class="brain-menu-head">选择大脑</div>
+          <button class="brain-item" id="brainItemLocal" type="button" role="menuitemradio" aria-checked="false" data-provider="local">
+            <span class="brain-item-dot" data-kind="local" aria-hidden="true"></span>
+            <span class="brain-item-main">
+              <span class="brain-item-title">本地模型（离线）</span>
+              <span class="brain-item-sub">1.5B 小模型 · 不联网 · 隐私优先</span>
+            </span>
+            <span class="brain-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="brain-item" id="brainItemCloud" type="button" role="menuitemradio" aria-checked="false" data-provider="cloud">
+            <span class="brain-item-dot" data-kind="cloud" aria-hidden="true"></span>
+            <span class="brain-item-main">
+              <span class="brain-item-title">云端模型（联网，更聪明）</span>
+              <span class="brain-item-sub" id="brainCloudSub">需要云端 API 密钥</span>
+            </span>
+            <span class="brain-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="brain-item" id="brainItemNet" type="button" role="menuitemradio" aria-checked="false" data-provider="net">
+            <span class="brain-item-dot" data-kind="net" aria-hidden="true"></span>
+            <span class="brain-item-main">
+              <span class="brain-item-title">联网模式（天气 / 搜索 / 简单问答）</span>
+              <span class="brain-item-sub" id="brainNetSub">本地模型 + 联网工具 · 需打开顶部联网开关</span>
+            </span>
+            <span class="brain-check" aria-hidden="true">✓</span>
+          </button>
+          <div class="brain-menu-foot">
+            <span class="brain-menu-tip" id="brainMenuTip" hidden>云端未配置：先到「偏好」填 API</span>
+            <button class="link-btn" id="btnBrainSettings" type="button">云端设置…</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="net-badge" id="netBadge" type="button" data-on="off" aria-pressed="false" title="联网开关：点击切换（Agent 联网步骤仍需逐项批准）">联网 关</button>
+
+      <div class="toolbar" id="toolbar">
+        <button class="tool-btn accent agent-btn" id="btnAgent" type="button" title="Agent：让 VV 做需要动手的任务（找文件 / 写代码 / 联网）" aria-label="打开 Agent">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M9 3.5h6"/><path d="M12 3.5v3.5"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/><path d="M9.5 16.5h5"/></svg>
+          <span class="tool-label">Agent</span>
+        </button>
+        <button class="tool-btn" id="btnSearch" type="button" title="找文件：按名字搜索本机文件（索引在 agent-workspace）" aria-label="找文件">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 21 21"/><path d="M8 10.5h5"/></svg>
+          <span class="tool-label">找文件</span>
+        </button>
+        <button class="tool-btn accent" id="btnWorkbench" type="button" title="打开工作台：PPT / 画图 / 视频 / 技能" aria-label="打开工作台">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.6"/><rect x="14" y="4" width="7" height="7" rx="1.6"/><rect x="3" y="13" width="7" height="7" rx="1.6"/><rect x="14" y="13" width="7" height="7" rx="1.6"/></svg>
+          <span class="tool-label">工作台</span>
+        </button>
+        <button class="tool-btn" id="btnMemory" type="button" title="查看 VV 的记忆" aria-label="查看 VV 的记忆">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/><path d="M8 7.5h8"/></svg>
+          <span class="tool-label">记忆</span>
+        </button>
+        <button class="tool-btn" id="btnPersona" type="button" title="编辑 VV 的人格" aria-label="编辑 VV 的人格">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.2 20a6.9 6.9 0 0 1 13.6 0"/></svg>
+          <span class="tool-label">人格</span>
+        </button>
+        <button class="tool-btn" id="btnPrefs" type="button" title="偏好：输出目录、PPT/图片/视频、聊天语气" aria-label="打开偏好设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9"/><path d="M18.5 7H21"/><circle cx="16" cy="7" r="2.2"/><path d="M4 17h3.5"/><path d="M12 17h9"/><circle cx="10" cy="17" r="2.2"/></svg>
+          <span class="tool-label">偏好</span>
+        </button>
+        <button class="tool-btn evolve-btn" id="btnEvolve" type="button" title="进化：用云端大脑自动改自己（先备份、可回滚）" aria-label="打开进化面板">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3c0 5 8 5 8 9s-8 4-8 9"/><path d="M16 3c0 5-8 5-8 9s8 4 8 9"/><path d="M8.6 6.2h6.8"/><path d="M8.6 17.8h6.8"/><path d="M8 12h8"/></svg>
+          <span class="tool-label">进化</span>
+        </button>
+        <button class="tool-btn" id="btnReflect" type="button" title="让 VV 整理最近的记忆" aria-label="整理记忆">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l1.5 4.4 4.4 1.5-4.4 1.5L12 15.4l-1.5-4.4L6.1 9.5l4.4-1.5L12 3.6Z"/><path d="M18.5 16v5"/><path d="M16 18.5h5"/></svg>
+          <span class="tool-label">整理记忆</span>
+        </button>
+        <button class="tool-btn" id="btnExport" type="button" title="导出当前对话为 markdown" aria-label="导出对话">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 21h14"/></svg>
+          <span class="tool-label">导出</span>
+        </button>
+        <button class="tool-btn danger" id="btnShutdown" type="button" title="关闭 VV" aria-label="关闭 VV">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.6 6.8a8 8 0 1 0 10.8 0"/></svg>
+          <span class="tool-label">关闭 VV</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar" id="sidebar" aria-label="任务树与导航">
+        <div class="sidebar-head">
+          <div class="sidebar-brand">
+            <span class="sidebar-logo">VV</span>
+            <span class="sidebar-brand-text">VV-Agent</span>
+          </div>
+          <button class="sidebar-collapse" id="btnSidebarToggle" type="button" title="收起/展开侧栏" aria-label="收起或展开侧栏">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+          </button>
+        </div>
+
+        <div class="task-actions">
+          <button class="task-new-btn" id="btnNewTask" type="button" title="新建任务">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span class="task-new-label">新任务</span>
+          </button>
+          <button class="task-folder-btn" id="btnNewFolder" type="button" title="新建文件夹" aria-label="新建文件夹">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10Z"/><path d="M12 12v4"/><path d="M10 14h4"/></svg>
+          </button>
+        </div>
+
+        <div class="task-tree-wrap">
+          <div class="task-tree-head">
+            <span>任务</span>
+            <button class="task-tree-refresh" id="btnTaskTreeRefresh" type="button" title="刷新任务树" aria-label="刷新任务树">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2"/><path d="M20 5v6h-6"/></svg>
+            </button>
+          </div>
+          <div class="task-tree" id="taskTree"></div>
+        </div>
+
+        <nav class="side-nav side-nav-fixed" aria-label="功能入口">
+          <button class="side-nav-item is-active" type="button" data-page="chat" title="聊天">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H8l-4 3.5v-13.5Z"/></svg>
+            <span class="side-nav-label">聊天</span>
+          </button>
+          <button class="side-nav-item" type="button" data-page="files" title="文件">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10Z"/></svg>
+            <span class="side-nav-label">文件</span>
+          </button>
+          <button class="side-nav-item" type="button" data-page="data" title="数据">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+            <span class="side-nav-label">数据</span>
+          </button>
+          <button class="side-nav-item" type="button" data-action="evolve" title="进化">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4c5 3 8 7 8 16"/><path d="M18 4c-5 3-8 7-8 16"/><path d="M8 9h8"/><path d="M8 14h8"/></svg>
+            <span class="side-nav-label">进化</span>
+          </button>
+          <button class="side-nav-item" type="button" data-action="settings" title="设置">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.5-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.5a7 7 0 0 0-1.7 1L5 5.5 3 9l2 1.5a7 7 0 0 0 0 2L3 14l2 3.5 2.3-1a7 7 0 0 0 1.7 1l.4 2.5h5l.4-2.5a7 7 0 0 0 1.7-1l2.3 1 2-3.5-2-1.5c.1-.3.1-.7.1-1Z"/></svg>
+            <span class="side-nav-label">设置</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <button class="sidebar-foot-btn" id="btnSidebarFootCollapse" type="button" title="收起侧栏">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+            <span class="sidebar-hint" id="sidebarHint">收起侧栏</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <div class="inline-bar" id="inlineBar" hidden></div>
+
+        <section class="page page-chat is-active" id="pageChat" data-page="chat">
+          <main class="chat" id="chat" aria-label="聊天区">
+            <div class="messages" id="messages"></div>
+          </main>
+
+          <footer class="composer-wrap">
+            <div class="thinking-bar" id="thinkingBar" hidden>
+              <button class="thinking-head" id="btnThinkingToggle" type="button" aria-expanded="false">
+                <span class="thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="thinking-title">思考中…</span>
+                <span class="thinking-sub" id="thinkingSub">正在理解需求…</span>
+                <svg class="thinking-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+              </button>
+              <div class="thinking-body" id="thinkingBody" hidden>
+                <div class="thinking-line is-on" data-idx="0">正在理解需求…</div>
+                <div class="thinking-line" data-idx="1">正在读取本机数据…</div>
+                <div class="thinking-line" data-idx="2">正在生成回答…</div>
+              </div>
+            </div>
+
+            <div class="task-bar" id="taskBar">
+              <div class="task-bar-left">
+                <span class="task-bar-label">任务</span>
+                <span class="task-bar-name" id="taskBarName">默认会话</span>
+              </div>
+              <div class="task-bar-right">
+                <button class="task-perm-pill" id="btnTaskPerm" type="button" aria-haspopup="menu" aria-expanded="false" title="切换本任务的文件权限">
+                  <span class="task-perm-dot" id="taskPermDot" data-mode="workspace"></span>
+                  <span class="task-perm-label" id="taskPermLabel">工作区</span>
+                  <svg class="task-perm-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+                </button>
+                <div class="task-perm-menu" id="taskPermMenu" hidden role="menu" aria-label="任务权限">
+                  <button class="task-perm-item" type="button" role="menuitemradio" data-mode="full" aria-checked="false">
+                    <span class="task-perm-item-main">
+                      <span class="task-perm-item-title">完全权限</span>
+                      <span class="task-perm-item-desc">整台电脑可读写（谨慎开启）</span>
+                    </span>
+                    <span class="task-perm-check" aria-hidden="true">✓</span>
+                  </button>
+                  <button class="task-perm-item" type="button" role="menuitemradio" data-mode="workspace" aria-checked="false">
+                    <span class="task-perm-item-main">
+                      <span class="task-perm-item-title">工作区（默认）</span>
+                      <span class="task-perm-item-desc">只能访问 outbox / memory / agent-workspace</span>
+                    </span>
+                    <span class="task-perm-check" aria-hidden="true">✓</span>
+                  </button>
+                  <button class="task-perm-item" type="button" role="menuitemradio" data-mode="cloud" aria-checked="false">
+                    <span class="task-perm-item-main">
+                      <span class="task-perm-item-title">仅云端</span>
+                      <span class="task-perm-item-desc">不访问本机文件，只聊天与生成</span>
+                    </span>
+                    <span class="task-perm-check" aria-hidden="true">✓</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="doc-bar" id="docBar" hidden>
+              <div class="doc-chip" id="docChip" title="当前文档：发送消息时会一起发给 VV">
+                <span class="doc-chip-ico" id="docChipIco">TXT</span>
+                <span class="doc-chip-main">
+                  <span class="doc-chip-name" id="docChipName">—</span>
+                  <span class="doc-chip-meta" id="docChipMeta">—</span>
+                </span>
+                <button class="doc-chip-x" id="btnDocClear" type="button" title="移除当前文档" aria-label="移除当前文档">×</button>
+              </div>
+              <button class="doc-quick-ppt" id="btnDocMakePpt" type="button" hidden title="把当前文档做成 PPT">做PPT</button>
+            </div>
+            <div class="composer" id="composer">
+              <textarea id="input" rows="1" maxlength="4000" placeholder="VV 正在苏醒…" disabled aria-label="输入消息"></textarea>
+              <div class="composer-side">
+                <button class="attach-btn" id="btnAttach" type="button" title="上传文档、PPT 模板、图片或 RAW 原图（PDF / TXT / MD / CSV / DOCX / PPTX / PNG / JPG / RAW）" aria-label="上传文档或图片">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.7 19.3a5 5 0 0 1-7.1-7.1l8.1-8.1a3.4 3.4 0 1 1 4.8 4.8l-8.1 8.1a1.8 1.8 0 0 1-2.5-2.5l7.4-7.4"/></svg>
+                </button>
+                <button class="send-btn" id="btnSend" type="button" disabled title="发送（Enter）" aria-label="发送消息">
+                  <span>发送</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>
+                </button>
+                <button class="stop-btn" id="btnStop" type="button" hidden title="停止生成" aria-label="停止生成">
+                  <span class="stop-sq" aria-hidden="true"></span><span>停止</span>
+                </button>
+              </div>
+            </div>
+            <input type="file" id="fileInput" class="file-input" accept=".pdf,.txt,.md,.csv,.docx,.xlsx,.xlsm,.xls,.pptx,.png,.jpg,.jpeg,.bmp,.cr2,.nef,.arw,.dng,.raw,.rw2,.orf" hidden>
+            <div class="composer-foot">
+              <span class="foot-hint">Enter 发送 · Shift+Enter 换行 · 对话只保存在本机</span>
+              <button class="doc-link" id="btnDocs" type="button" title="查看上传过的文档（设为当前 / 删除）">文档<span class="doc-link-count" id="docCount" hidden>0</span></button>
+              <span class="activity" id="activity" hidden><span class="spinner" aria-hidden="true"></span><span id="activityText">VV 正在整理记忆…</span></span>
+            </div>
+          </footer>
+        </section>
+
+        <section class="page page-files" id="pageFiles" data-page="files" hidden>
+          <div class="files-head">
+            <div class="files-head-row">
+              <div class="files-title">
+                <h2>文件</h2>
+                <span class="files-sub" id="filesSub">任务工作区</span>
+              </div>
+              <div class="files-roots" id="filesRoots"></div>
+            </div>
+            <div class="files-path-row">
+              <input id="filesPath" type="text" maxlength="500" spellcheck="false" placeholder="输入路径（受任务权限限制）" aria-label="文件路径">
+              <button class="mini-btn" id="btnFilesGo" type="button">打开</button>
+              <button class="mini-btn" id="btnFilesRefresh" type="button">刷新</button>
+              <button class="ghost-btn files-preview-toggle" id="btnFilesPreviewToggle" type="button">预览面板</button>
+            </div>
+            <div class="files-meta-row">
+              <span class="files-count" id="filesCount">0 项</span>
+              <span class="files-tip" id="filesTip">默认只显示任务工作区</span>
+            </div>
+            <div class="files-perm-hint" id="filesPermHint" hidden>
+              <span id="filesPermHintText"></span>
+              <button class="mini-btn" id="btnFilesPermFix" type="button">切换任务权限</button>
+            </div>
+          </div>
+          <div class="files-body">
+            <div class="files-list-wrap">
+              <div class="files-list" id="filesList"></div>
+              <div class="files-status" id="filesStatus" hidden></div>
+            </div>
+            <aside class="files-preview" id="filesPreview" aria-label="文件预览">
+              <div class="files-preview-head">
+                <div class="files-preview-title" id="filesPreviewTitle">预览</div>
+                <button class="close-btn" id="btnFilesPreviewClose" type="button" title="收起预览" aria-label="收起预览">×</button>
+              </div>
+              <div class="files-preview-body" id="filesPreviewBody"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="page page-data" id="pageData" data-page="data" hidden>
+          <div class="data-head">
+            <div>
+              <h2>数据</h2>
+              <p>表格分析结果与图表；在「文件」里点 xlsx / pcrd 的「分析数据」会生成到聊天，并汇总到这里。</p>
+            </div>
+            <div class="data-actions">
+              <button class="mini-btn" id="btnDataPick" type="button">去文件里选</button>
+              <button class="mini-btn" id="btnDataRefresh" type="button">清空看板</button>
+            </div>
+          </div>
+          <div class="data-body">
+            <aside class="data-side">
+              <div class="data-side-title">最近分析</div>
+              <div class="data-file-list" id="dataFileList"></div>
+            </aside>
+            <div class="data-main">
+              <div class="wb-empty" id="dataEmpty">还没有分析结果。到「文件」里找 xlsx 或 pcrd，点「分析数据」，结果会出现在这里和聊天里。</div>
+              <div class="data-results" id="dataResults"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page page-tasks" id="pageTasks" data-page="tasks" hidden>
+          <div class="tasks-placeholder">
+            <div class="tasks-ico">⏳</div>
+            <h2>任务</h2>
+            <p>任务板还没上线。现在可以先用 Agent 面板看计划与执行结果，或用「进化」让 VV 改自己。</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 记忆抽屉 -->
+  <div class="drawer-mask" id="drawerMask" hidden></div>
+  <aside class="drawer" id="memoryDrawer" aria-hidden="true" aria-label="VV 的记忆">
+    <div class="drawer-head">
+      <div>
+        <h2>VV 的记忆</h2>
+        <p>越聊越懂你，全部存在本地。</p>
+      </div>
+      <button class="close-btn" id="btnMemoryClose" type="button" title="关闭" aria-label="关闭记忆抽屉">×</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><b id="statFacts">–</b><span>事实</span></div>
+      <div class="stat-card"><b id="statEpisodes">–</b><span>对话</span></div>
+      <div class="stat-card"><b id="statFeedback">–</b><span>反馈</span></div>
+    </div>
+    <div class="fact-add">
+      <input id="factInput" type="text" maxlength="200" placeholder="让 VV 记住一件事…" aria-label="添加记忆事实">
+      <button class="mini-btn" id="btnAddFact" type="button">添加</button>
+    </div>
+    <div class="drawer-subhead">
+      <span>长期事实</span>
+      <button class="link-btn" id="btnRefreshMemory" type="button">刷新</button>
+    </div>
+    <div class="fact-list" id="factList"></div>
+    <div class="drawer-foot">聊天结束后会自动提取记忆；也可以点「整理记忆」让它沉淀一遍。</div>
+  </aside>
+
+  <!-- 工作台 / 偏好 共用遮罩 -->
+  <div class="drawer-mask wb-mask" id="wbMask" hidden></div>
+
+  <!-- 工作台抽屉 -->
+  <aside class="workbench" id="workbench" aria-hidden="true" aria-label="VV 工作台">
+    <div class="wb-head">
+      <div>
+        <h2>VV 工作台</h2>
+        <p>PPT · 画图 · 视频脚本 · 技能，全部在这台机器上完成。</p>
+      </div>
+      <button class="close-btn" id="btnWorkbenchClose" type="button" title="关闭" aria-label="关闭工作台">×</button>
+    </div>
+    <div class="wb-tabs" id="wbTabs" role="tablist" aria-label="工作台标签">
+      <button class="wb-tab is-active" type="button" role="tab" data-tab="ppt" aria-selected="true">PPT</button>
+      <button class="wb-tab" type="button" role="tab" data-tab="image" aria-selected="false">画图</button>
+      <button class="wb-tab" type="button" role="tab" data-tab="video" aria-selected="false">视频</button>
+      <button class="wb-tab" type="button" role="tab" data-tab="skills" aria-selected="false">技能</button>
+    </div>
+    <div class="wb-body">
+
+      <!-- PPT -->
+      <section class="wb-pane is-active" data-pane="ppt" role="tabpanel" aria-label="PPT 生成">
+        <div class="wb-card">
+          <div class="wb-field">
+            <label for="pptTopic">主题</label>
+            <input id="pptTopic" type="text" maxlength="120" autocomplete="off" placeholder="例如：把 AI 装进 U 盘 · 项目周报">
+          </div>
+          <div class="wb-row wb-row-narrow">
+            <div class="wb-field">
+              <label for="pptPages">页数</label>
+              <select id="pptPages">
+                <option value="4">4 页</option>
+                <option value="6">6 页</option>
+                <option value="8" selected>8 页</option>
+                <option value="10">10 页</option>
+                <option value="12">12 页</option>
+              </select>
+            </div>
+            <div class="wb-field">
+              <label for="pptStyle">风格提示</label>
+              <input id="pptStyle" type="text" maxlength="120" autocomplete="off" placeholder="简洁、少字、结论先行">
+            </div>
+          </div>
+          <div class="wb-actions">
+            <button class="primary-btn" id="btnPptOutline" type="button">生成大纲</button>
+            <span class="wb-tip">本地小模型，生成大纲要 20–90 秒。</span>
+          </div>
+          <div class="wb-error" id="pptError" hidden></div>
+        </div>
+
+        <div class="wb-stage" id="pptStage" hidden>
+          <div class="wb-stage-steps">
+            <span class="wb-step" data-step="outline"><i></i>生成大纲</span>
+            <span class="wb-step" data-step="render"><i></i>排版</span>
+            <span class="wb-step" data-step="done"><i></i>完成</span>
+          </div>
+          <div class="wb-stage-text" id="pptStageText"></div>
+        </div>
+
+        <div class="wb-card" id="pptOutlineCard" hidden>
+          <div class="wb-card-head">
+            <h3>大纲 · 每一页都可以改</h3>
+            <span class="wb-badge" id="pptSlideCount">0 页</span>
+          </div>
+          <div class="wb-row">
+            <div class="wb-field">
+              <label for="pptOutlineTitle">主标题</label>
+              <input id="pptOutlineTitle" type="text" maxlength="120" autocomplete="off">
+            </div>
+            <div class="wb-field">
+              <label for="pptOutlineSubtitle">副标题</label>
+              <input id="pptOutlineSubtitle" type="text" maxlength="120" autocomplete="off">
+            </div>
+          </div>
+          <div class="wb-outline-list" id="pptOutlineList"></div>
+          <div class="wb-actions">
+            <button class="primary-btn" id="btnPptRender" type="button">生成 PPTX</button>
+            <button class="ghost-btn" id="btnPptReset" type="button">重新生成大纲</button>
+          </div>
+          <div class="wb-error" id="pptRenderError" hidden></div>
+        </div>
+
+        <div class="wb-result-list" id="pptResults"></div>
+      </section>
+
+      <!-- 画图 -->
+      <section class="wb-pane" data-pane="image" role="tabpanel" aria-label="画图">
+        <div class="wb-card">
+          <div class="wb-field">
+            <label for="imgPrompt">画面描述</label>
+            <textarea id="imgPrompt" rows="3" maxlength="800" placeholder="例如：一张说明离线 AI 把数据留在本机的示意图，四个模块用箭头连起来"></textarea>
+          </div>
+          <div class="wb-choice" id="imgKindWrap" role="radiogroup" aria-label="图片类型">
+            <label class="radio-pill is-checked" data-kind="diagram">
+              <input type="radio" name="imgKind" value="diagram" checked>
+              <span>离线示意图</span>
+            </label>
+            <label class="radio-pill" data-kind="online">
+              <input type="radio" name="imgKind" value="online">
+              <span>在线生图</span>
+            </label>
+          </div>
+          <div class="wb-hint" id="imgOnlineHint" hidden>
+            在线生图需要先在「偏好」里启用并填写图片 API。
+            <button class="link-btn" id="btnGoPrefsFromImage" type="button">去偏好配置</button>
+          </div>
+          <div class="wb-actions">
+            <button class="primary-btn" id="btnImageGen" type="button">生成图片</button>
+            <span class="wb-tip">离线示意图：模型转成结构图，本机生成 SVG；在线生图会联网。</span>
+          </div>
+          <div class="wb-error" id="imageError" hidden></div>
+        </div>
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <h3>最近生成的图片</h3>
+            <span class="wb-badge" id="imageCount">0 个</span>
+          </div>
+          <div class="wb-result-list" id="imageResults"></div>
+        </div>
+      </section>
+
+      <!-- 视频 -->
+      <section class="wb-pane" data-pane="video" role="tabpanel" aria-label="视频脚本">
+        <div class="wb-card">
+          <div class="wb-field">
+            <label for="videoTopic">主题</label>
+            <input id="videoTopic" type="text" maxlength="120" autocomplete="off" placeholder="例如：30 秒讲清 VV-Agent 是什么">
+          </div>
+          <div class="wb-row wb-row-narrow">
+            <div class="wb-field">
+              <label for="videoDuration">时长</label>
+              <select id="videoDuration">
+                <option value="15">15 秒</option>
+                <option value="30" selected>30 秒</option>
+                <option value="45">45 秒</option>
+                <option value="60">60 秒</option>
+                <option value="90">90 秒</option>
+              </select>
+            </div>
+            <div class="wb-field">
+              <label for="videoStyle">风格</label>
+              <input id="videoStyle" type="text" maxlength="120" autocomplete="off" placeholder="例如：克制、科技感、口语化">
+            </div>
+          </div>
+          <div class="wb-hint">本地小模型只产出脚本 / 分镜，不渲染视频。脚本下载后可以拿剪映等工具配素材。</div>
+          <div class="wb-actions">
+            <button class="primary-btn" id="btnVideoGen" type="button">生成脚本</button>
+          </div>
+          <div class="wb-error" id="videoError" hidden></div>
+        </div>
+        <div class="wb-result-list" id="videoResults"></div>
+      </section>
+
+      <!-- 技能 -->
+      <section class="wb-pane" data-pane="skills" role="tabpanel" aria-label="技能库">
+        <div class="wb-card">
+          <div class="wb-card-head">
+            <h3>技能库</h3>
+            <button class="link-btn" id="btnSkillsRefresh" type="button">刷新</button>
+          </div>
+          <div class="wb-hint">技能按触发词注入 VV 的系统提示词，最多 2 条。删掉的技能不会自动重建。</div>
+          <div class="wb-skill-list" id="skillList"></div>
+          <div class="wb-actions">
+            <button class="primary-btn" id="btnSkillSediment" type="button">把最近任务沉淀为技能</button>
+            <span class="wb-tip">VV 会翻最近的任务日志，写一份技能草稿，不会自动保存。</span>
+          </div>
+          <div class="wb-error" id="skillsError" hidden></div>
+        </div>
+
+        <div class="wb-card" id="skillDraftCard" hidden>
+          <div class="wb-card-head">
+            <h3>技能草稿 · 可编辑</h3>
+            <span class="wb-badge">未保存</span>
+          </div>
+          <div class="wb-field">
+            <label for="draftName">名称</label>
+            <input id="draftName" type="text" maxlength="60" autocomplete="off">
+          </div>
+          <div class="wb-field">
+            <label for="draftDesc">描述</label>
+            <input id="draftDesc" type="text" maxlength="160" autocomplete="off">
+          </div>
+          <div class="wb-field">
+            <label for="draftContent">正文（markdown）</label>
+            <textarea id="draftContent" rows="10" spellcheck="false"></textarea>
+          </div>
+          <div class="wb-hint" id="draftSuggestion" hidden></div>
+          <div class="wb-actions">
+            <button class="primary-btn" id="btnDraftSave" type="button">保存技能</button>
+            <button class="ghost-btn" id="btnDraftCancel" type="button">丢弃草稿</button>
+          </div>
+          <div class="wb-error" id="skillDraftError" hidden></div>
+        </div>
+
+        <div class="wb-card">
+          <div class="wb-card-head"><h3>手动新建技能</h3></div>
+          <div class="wb-row">
+            <div class="wb-field">
+              <label for="newSkillName">名称</label>
+              <input id="newSkillName" type="text" maxlength="60" autocomplete="off" placeholder="例如：做周报PPT">
+            </div>
+            <div class="wb-field">
+              <label for="newSkillDesc">描述</label>
+              <input id="newSkillDesc" type="text" maxlength="160" autocomplete="off" placeholder="一句话说明">
+            </div>
+          </div>
+          <div class="wb-field">
+            <label for="newSkillContent">正文（markdown）</label>
+            <textarea id="newSkillContent" rows="6" spellcheck="false" placeholder="# 技能名称&#10;> 触发：做PPT / 幻灯片&#10;> 描述：一句话说明&#10;&#10;## 步骤"></textarea>
+          </div>
+          <div class="wb-actions">
+            <button class="primary-btn" id="btnSkillCreate" type="button">保存新技能</button>
+          </div>
+          <div class="wb-error" id="skillCreateError" hidden></div>
+        </div>
+      </section>
+
+    </div>
+  </aside>
+
+  <!-- 偏好面板 -->
+  <aside class="workbench prefs-drawer" id="prefsDrawer" aria-hidden="true" aria-label="偏好设置">
+    <div class="wb-head">
+      <div>
+        <h2>偏好</h2>
+        <p>保存在 preferences.json，会压缩成一段话注入 VV 的系统提示词。</p>
+      </div>
+      <button class="close-btn" id="btnPrefsClose" type="button" title="关闭" aria-label="关闭偏好">×</button>
+    </div>
+    <div class="wb-body">
+      <div class="wb-card">
+        <div class="wb-card-head">
+          <h3>通用</h3>
+          <span class="wb-badge">preferences.json</span>
+        </div>
+        <div class="wb-field">
+          <label for="prefOutputDir">输出目录</label>
+          <input id="prefOutputDir" type="text" maxlength="120" autocomplete="off" placeholder="outbox">
+        </div>
+      </div>
+
+      <div class="wb-card">
+        <div class="wb-card-head">
+          <h3>Agent · 联网</h3>
+          <span class="wb-badge danger-badge" id="prefNetworkBadge">默认关闭</span>
+        </div>
+        <label class="check-line" for="prefNetworkEnabled">
+          <input id="prefNetworkEnabled" type="checkbox">
+          <span>允许 Agent 使用联网工具（默认关闭；开启前会再确认一次）</span>
+        </label>
+        <div class="wb-hint">开启后，只有你勾选「联网」并点「执行选中」的步骤才会出站；联网抓回的内容不会被自动执行。关掉后联网工具会被服务端拒绝。</div>
+      </div>
+
+      <div class="wb-card">
+        <div class="wb-card-head">
+          <h3>Agent · 云端模型</h3>
+          <span class="wb-badge" id="cloudConfigured">未配置</span>
+        </div>
+        <div class="wb-field">
+          <label for="prefAgentProvider">模型来源</label>
+          <select id="prefAgentProvider">
+            <option value="local">本地模型（离线，慢但不出本机）</option>
+            <option value="cloud">云端模型（OpenAI 兼容，需要联网与密钥）</option>
+          </select>
+        </div>
+        <div class="wb-field">
+          <label for="prefAgentBase">接口根地址</label>
+          <input id="prefAgentBase" type="text" maxlength="300" autocomplete="off" placeholder="OpenAI 兼容根地址，例如 https://api.openai.com">
+        </div>
+        <div class="wb-row">
+          <div class="wb-field">
+            <label for="prefAgentModel">模型</label>
+            <input id="prefAgentModel" type="text" maxlength="120" autocomplete="off" placeholder="例如 gpt-4o-mini">
+          </div>
+          <div class="wb-field">
+            <label for="prefAgentKey">API Key</label>
+            <input id="prefAgentKey" type="password" maxlength="300" autocomplete="off" placeholder="只写不回显，留空表示不修改">
+          </div>
+        </div>
+        <div class="wb-actions">
+          <button class="mini-btn cloud-save-btn" id="btnCloudSave" type="button">保存云端设置</button>
+          <span class="wb-tip" id="cloudTip">密钥只保存在本机，接口不会回显。</span>
+        </div>
+        <div class="wb-error" id="cloudError" hidden></div>
+      </div>
+
+      <div class="wb-card">
+        <div class="wb-card-head">
+          <h3>自我进化</h3>
+          <span class="wb-badge" id="prefEvolutionBadge">默认开启</span>
+        </div>
+        <label class="check-line" for="prefEvolutionEnabled">
+          <input id="prefEvolutionEnabled" type="checkbox">
+          <span>启用「进化」面板（允许用云端大脑改自己的代码，改动前自动备份，可回滚）</span>
+        </label>
+        <label class="check-line" for="prefEvolutionAutoApply">
+          <input id="prefEvolutionAutoApply" type="checkbox">
+          <span>自测通过后自动应用（默认开）</span>
+        </label>
+        <label class="check-line" for="prefEvolutionAutoRestart">
+          <input id="prefEvolutionAutoRestart" type="checkbox">
+          <span>应用成功后自动重启生效（默认关）</span>
+        </label>
+        <div class="wb-hint">进化只修改允许的代码 / 文档文件；生成修改需要云端大脑（需求和相关代码片段会发给服务商），沙箱自测与正式应用都在本机；失败会保留现场、不影响当前版本。</div>
+      </div>
+
+      <div class="wb-card">
+        <div class="wb-card-head"><h3>PPT</h3></div>
+        <div class="wb-row">
+          <div class="wb-field">
+            <label for="prefPptTheme">默认主题</label>
+            <select id="prefPptTheme">
+              <option value="vv-dark">vv-dark · 深底青紫</option>
+              <option value="clean-light">clean-light · 白底蓝灰</option>
+              <option value="warm">warm · 米白橙棕</option>
+            </select>
+          </div>
+          <div class="wb-field">
+            <label for="prefPptPages">默认页数</label>
+            <select id="prefPptPages">
+              <option value="4">4 页</option>
+              <option value="6">6 页</option>
+              <option value="8">8 页</option>
+              <option value="10">10 页</option>
+              <option value="12">12 页</option>
+            </select>
+          </div>
+        </div>
+        <div class="wb-field">
+          <label for="prefPptStyle">风格提示</label>
+          <input id="prefPptStyle" type="text" maxlength="160" autocomplete="off" placeholder="简洁、少字、结论先行">
+        </div>
+      </div>
+
+      <div class="wb-card">
+        <div class="wb-card-head"><h3>画图</h3></div>
+        <div class="wb-field">
+          <label for="prefImageStyle">图片风格提示</label>
+          <input id="prefImageStyle" type="text" maxlength="160" autocomplete="off" placeholder="例如：扁平、低饱和、深色背景">
+        </div>
+        <label class="check-line" for="prefOnlineEnabled">
+          <input id="prefOnlineEnabled" type="checkbox">
+          <span>启用在线生图 API（会联网，密钥只保存在本机 preferences.json）</span>
+        </label>
+        <div class="wb-field">
+          <label for="prefOnlineBase">接口根地址</label>
+          <input id="prefOnlineBase" type="text" maxlength="300" autocomplete="off" placeholder="接口根地址，例如 https://api.openai.com（不要带 /v1）">
+        </div>
+        <div class="wb-row">
+          <div class="wb-field">
+            <label for="prefOnlineModel">模型</label>
+            <input id="prefOnlineModel" type="text" maxlength="120" autocomplete="off" placeholder="例如 gpt-image-1">
+          </div>
+          <div class="wb-field">
+            <label for="prefOnlineKey">API Key</label>
+            <input id="prefOnlineKey" type="password" maxlength="300" autocomplete="off" placeholder="只保存在本机">
+          </div>
+        </div>
+        <div class="wb-hint">在线生图会用「根地址 + /v1/images/generations」请求，填根地址、不要带 /v1。不开启也能用离线示意图。</div>
+      </div>
+
+      <div class="wb-card">
+        <div class="wb-card-head"><h3>视频</h3></div>
+        <div class="wb-row">
+          <div class="wb-field">
+            <label for="prefVideoDuration">默认时长</label>
+            <select id="prefVideoDuration">
+              <option value="15">15 秒</option>
+              <option value="30">30 秒</option>
+              <option value="45">45 秒</option>
+              <option value="60">60 秒</option>
+              <option value="90">90 秒</option>
+            </select>
+          </div>
+          <div class="wb-field">
+            <label for="prefVideoStyle">风格提示</label>
+            <input id="prefVideoStyle" type="text" maxlength="160" autocomplete="off">
+          </div>
+        </div>
+      </div>
+
+      <div class="wb-card">
+        <div class="wb-card-head"><h3>聊天</h3></div>
+        <div class="wb-field">
+          <label for="prefChatTone">语气</label>
+          <input id="prefChatTone" type="text" maxlength="120" autocomplete="off" placeholder="例如：简洁直接">
+        </div>
+      </div>
+
+      <div class="wb-error" id="prefsError" hidden></div>
+    </div>
+    <div class="wb-foot">
+      <button class="primary-btn" id="btnPrefsSave" type="button">保存偏好</button>
+      <button class="ghost-btn" id="btnPrefsReload" type="button">重新加载</button>
+    </div>
+  </aside>
+
+  <!-- Agent 抽屉 -->
+  <aside class="workbench agent-drawer" id="agentDrawer" aria-hidden="true" aria-label="VV Agent">
+    <div class="wb-head">
+      <div>
+        <h2>Agent · 能动手的 VV</h2>
+        <p>把任务交给它，它先给计划，你勾选批准后才执行。</p>
+      </div>
+      <div class="agent-head-side">
+        <span class="agent-badge" id="agentProvider" data-kind="local">本地模型</span>
+        <span class="agent-badge" id="agentNetwork" data-on="off">联网 关</span>
+        <button class="link-btn" id="btnAuditFromAgent" type="button">审计</button>
+        <button class="close-btn" id="btnAgentClose" type="button" title="关闭" aria-label="关闭 Agent">×</button>
+      </div>
+    </div>
+    <div class="wb-body">
+      <div class="wb-safety" id="agentSafety">计划先给你看，你勾选后才执行；联网内容不会被自动执行。</div>
+
+      <div class="wb-card">
+        <div class="wb-field">
+          <label for="agentTask">任务</label>
+          <textarea id="agentTask" rows="3" maxlength="2000" placeholder="例如：在 agent-workspace 里找上周的周报，读一下并总结成三点"></textarea>
+        </div>
+        <div class="wb-actions">
+          <button class="primary-btn" id="btnAgentPlan" type="button">规划</button>
+          <span class="wb-tip">默认只勾「只读」步骤；写入 / 联网 / 执行需要你手动勾选。</span>
+        </div>
+        <div class="wb-error" id="agentError" hidden></div>
+      </div>
+
+      <div class="wb-card" id="agentPlanCard" hidden>
+        <div class="wb-card-head">
+          <h3>计划 · 请逐项确认</h3>
+          <span class="wb-badge" id="agentStepCount">0 步</span>
+        </div>
+        <div class="agent-plan-note" id="agentPlanNote" hidden></div>
+        <div class="agent-steps" id="agentSteps"></div>
+        <div class="wb-error" id="agentExecError" hidden></div>
+      </div>
+
+      <div class="wb-card" id="agentResultCard" hidden>
+        <div class="wb-card-head">
+          <h3 id="agentResultTitle">执行结果</h3>
+          <span class="wb-badge" id="agentResultCount">0 条</span>
+        </div>
+        <div class="agent-results" id="agentResults"></div>
+        <div class="agent-final md" id="agentFinal" hidden></div>
+      </div>
+    </div>
+    <div class="wb-foot agent-foot" id="agentFoot" hidden>
+      <button class="primary-btn" id="btnAgentExecute" type="button">执行选中</button>
+      <button class="ghost-btn" id="btnAgentContinue" type="button">继续规划</button>
+      <button class="ghost-btn danger-ghost" id="btnAgentCancel" type="button">结束</button>
+      <span class="wb-tip" id="agentExecHint">已勾选 0 步</span>
+    </div>
+  </aside>
+
+  <!-- 审计抽屉 -->
+  <aside class="workbench audit-drawer" id="auditDrawer" aria-hidden="true" aria-label="审计日志">
+    <div class="wb-head">
+      <div>
+        <h2>审计 · 每次动手都留痕</h2>
+        <p>最近执行过的工具与结果，只读记录，存在本机。</p>
+      </div>
+      <div class="agent-head-side">
+        <button class="link-btn" id="btnAuditRefresh" type="button">刷新</button>
+        <button class="close-btn" id="btnAuditClose" type="button" title="关闭" aria-label="关闭审计">×</button>
+      </div>
+    </div>
+    <div class="wb-body">
+      <div class="wb-error" id="auditError" hidden></div>
+      <div class="audit-timeline" id="auditList"></div>
+    </div>
+  </aside>
+
+  <!-- 找文件浮层 -->
+  <div class="search-layer" id="searchLayer" hidden>
+    <div class="search-panel" role="dialog" aria-modal="true" aria-label="找文件">
+      <div class="search-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 21 21"/></svg>
+        <input id="searchInput" type="text" maxlength="120" autocomplete="off" placeholder="输入文件名或关键词…（Esc 关闭）" aria-label="搜索文件名">
+        <button class="close-btn" id="btnSearchClose" type="button" title="关闭" aria-label="关闭找文件">×</button>
+      </div>
+      <div class="search-meta" id="searchMeta">搜索已索引的本机文件（桌面 / 文档 / 下载 / D 盘 / E 盘）</div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-foot">只搜本机已索引的文件（桌面 / 文档 / 下载 / D 盘 / E 盘） · 复制路径后可以粘到 Agent 任务里</div>
+    </div>
+  </div>
+
+  <!-- 文档库抽屉 -->
+  <aside class="workbench doc-drawer" id="docDrawer" aria-hidden="true" aria-label="文档库">
+    <div class="wb-head">
+      <div>
+        <h2>文档</h2>
+        <p>上传过的 PDF / 文档 / 图片 OCR 结果；点一条设为当前文档。</p>
+      </div>
+      <div class="agent-head-side">
+        <button class="link-btn" id="btnDocRefresh" type="button">刷新</button>
+        <button class="close-btn" id="btnDocClose" type="button" title="关闭" aria-label="关闭文档库">×</button>
+      </div>
+    </div>
+    <div class="wb-body">
+      <div class="wb-safety">当前文档只用于分析：发送消息时带 doc_id；移除或换一条后，后续对话不再带旧文档。</div>
+      <div class="wb-error" id="docError" hidden></div>
+      <div class="doc-preview" id="docPreview" hidden>
+        <div class="doc-preview-head">
+          <span class="doc-preview-name" id="docPreviewName">—</span>
+          <span class="wb-badge" id="docPreviewMeta">—</span>
+        </div>
+        <pre class="doc-preview-text" id="docPreviewText"></pre>
+      </div>
+      <div class="doc-list" id="docList"></div>
+    </div>
+    <div class="wb-foot">
+      <button class="primary-btn" id="btnDocUpload" type="button">上传文档 / 图片</button>
+      <span class="wb-tip">支持 PDF / TXT / MD / CSV / DOCX / PPTX（PPT 模板）/ PNG / JPG / BMP / RAW（CR2/NEF/ARW/DNG），20MB 以内</span>
+    </div>
+  </aside>
+
+  <!-- 进化抽屉 -->
+  <aside class="workbench evolve-drawer" id="evolveDrawer" aria-hidden="true" aria-label="自我进化">
+    <div class="wb-head">
+      <div>
+        <h2>进化 · 让 VV 改自己</h2>
+        <p>提需求 → 改代码 → 自测 → 应用；全程备份，可回滚。</p>
+      </div>
+      <div class="agent-head-side">
+        <button class="link-btn" id="btnEvolveHistory" type="button">历史</button>
+        <button class="close-btn" id="btnEvolveClose" type="button" title="关闭" aria-label="关闭进化面板">×</button>
+      </div>
+    </div>
+    <div class="wb-body">
+      <div class="wb-safety" id="evolveSafety">用云端大脑自动改自己：提需求 → 改代码 → 自测 → 应用，全程备份可回滚；耗时约 1~5 分钟。</div>
+
+      <div class="wb-card" id="evolveFormCard">
+        <div class="wb-field">
+          <label for="evolveRequirement">想让 VV 改进什么？</label>
+          <textarea id="evolveRequirement" rows="4" maxlength="2000" placeholder="例如：新增 GET /api/version 接口，返回版本号；并在设置里显示当前版本。"></textarea>
+        </div>
+        <div class="wb-actions">
+          <button class="primary-btn" id="btnEvolveStart" type="button">开始进化</button>
+          <span class="wb-tip">只改允许的代码 / 文档文件；失败不会影响当前版本。</span>
+        </div>
+        <div class="wb-hint" id="evolveCloudHint" hidden>进化需要云端大脑：先在「偏好」里填云端 API 并切到云端模型。<button class="link-btn" id="btnEvolveGoPrefs" type="button">去偏好</button></div>
+        <div class="wb-hint danger-hint" id="evolveDisabledHint" hidden>「自我进化」已在偏好里关闭；打开后才能开始。</div>
+        <div class="wb-error" id="evolveError" hidden></div>
+      </div>
+
+      <div class="wb-card" id="evolveProgressCard" hidden>
+        <div class="wb-card-head">
+          <h3>进化进行中</h3>
+          <span class="wb-badge" id="evolveElapsed">0 秒</span>
+        </div>
+        <div class="evolve-stage-list" id="evolveStages"></div>
+        <div class="evolve-current" id="evolveCurrent">准备中…</div>
+        <div class="evolve-progress-req" id="evolveProgressReq" hidden></div>
+        <div class="wb-actions">
+          <button class="ghost-btn danger-ghost" id="btnEvolveCancel" type="button">取消进化</button>
+          <span class="wb-tip" id="evolveJobTip">job_id：—</span>
+        </div>
+      </div>
+
+      <div class="wb-card" id="evolveResultCard" hidden>
+        <div class="wb-card-head">
+          <h3 id="evolveResultTitle">进化成功</h3>
+          <span class="wb-badge ok-badge" id="evolveResultBadge">已完成</span>
+        </div>
+        <div class="evolve-meta" id="evolveResultMeta"></div>
+        <div class="evolve-section" id="evolveFilesWrap">
+          <div class="evolve-section-title">改动文件 <span class="wb-badge" id="evolveFilesCount">0</span></div>
+          <div class="evolve-file-list" id="evolveFiles"></div>
+        </div>
+        <div class="evolve-section" id="evolveChangelogWrap">
+          <div class="evolve-section-title">更新说明</div>
+          <pre class="evolve-changelog" id="evolveChangelog"></pre>
+        </div>
+        <div class="wb-actions">
+          <button class="primary-btn" id="btnEvolveRestart" type="button">重启生效</button>
+          <button class="ghost-btn" id="btnEvolveViewHistory" type="button">查看历史</button>
+          <button class="ghost-btn" id="btnEvolveAgain" type="button">再进化一次</button>
+          <button class="ghost-btn" id="btnEvolveRetry" type="button" hidden>重试</button>
+        </div>
+        <div class="wb-error" id="evolveResultError" hidden></div>
+        <div class="evolve-restart-hint" id="evolveRestartHint" hidden></div>
+      </div>
+
+      <div class="wb-card" id="evolveHistoryCard" hidden>
+        <div class="wb-card-head">
+          <h3>进化历史</h3>
+          <button class="link-btn" id="btnEvolveHistoryRefresh" type="button">刷新</button>
+        </div>
+        <div class="wb-error" id="evolveHistoryError" hidden></div>
+        <div class="evolve-history-list" id="evolveHistoryList"></div>
+      </div>
+
+      <div class="evolve-restarting" id="evolveRestarting" hidden>
+        <div class="evolve-restarting-orb">VV</div>
+        <div class="evolve-restarting-title">正在重启 VV…</div>
+        <div class="evolve-restarting-text" id="evolveRestartingText">服务正在重启，完成后窗口会自动刷新。</div>
+        <button class="ghost-btn" id="btnEvolveReload" type="button" hidden>重新打开页面</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 弹窗层 -->
+  <div class="modal-layer" id="modalLayer" hidden>
+    <div class="modal" id="personaModal" hidden role="dialog" aria-modal="true" aria-labelledby="personaTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="personaTitle">VV 的人格</h2>
+          <p>这是一份 markdown 文本，改完保存，性格立刻改变。</p>
+        </div>
+        <button class="close-btn" id="btnPersonaClose" type="button" title="关闭" aria-label="关闭人格编辑">×</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="personaInput" spellcheck="false" placeholder="正在加载人格…" aria-label="人格设定文本"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span class="modal-hint">修改会立即生效</span>
+        <button class="primary-btn" id="btnPersonaSave" type="button">保存人格</button>
+      </div>
+    </div>
+
+    <div class="modal modal-sm" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-head">
+        <h2 id="confirmTitle">确认</h2>
+      </div>
+      <div class="modal-body confirm-body">
+        <p id="confirmText"></p>
+      </div>
+      <div class="modal-foot">
+        <button class="ghost-btn" id="btnConfirmCancel" type="button">取消</button>
+        <button class="danger-btn" id="btnConfirmOk" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 关闭遮罩 -->
+  <div class="shutdown-overlay" id="shutdownOverlay" hidden>
+    <div class="shutdown-orb"><span>VV</span></div>
+    <h1>VV 已关闭</h1>
+    <p>可以关闭这个页面了。下次双击 <b>start.bat</b> 就能再把它叫醒。</p>
+  </div>
+
+  <!-- 任务 / 文件夹输入弹窗 -->
+  <div class="task-modal" id="taskModal" hidden>
+    <div class="task-modal-card" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <h3 id="taskModalTitle">新建文件夹</h3>
+      <p class="task-modal-sub" id="taskModalSub"></p>
+      <input id="taskModalInput" type="text" maxlength="120" spellcheck="false" placeholder="名称">
+      <select id="taskModalSelect" hidden></select>
+      <div class="task-modal-actions">
+        <button class="ghost-btn" id="btnTaskModalCancel" type="button">取消</button>
+        <button class="primary-btn" id="btnTaskModalOk" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图片预览层 -->
+  <div class="image-lightbox" id="imageLightbox" hidden>
+    <div class="image-lightbox-inner">
+      <img id="lightboxImg" alt="图片预览">
+      <div class="image-lightbox-bar">
+        <span id="lightboxCaption"></span>
+        <button class="close-btn" id="btnLightboxClose" type="button" title="关闭" aria-label="关闭图片预览">×</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <noscript><div class="noscript">请启用 JavaScript 后再打开 VV。</div></noscript>
+  <script src="app.js"></script>
+</body>
+</html>
